@@ -1,26 +1,242 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ============================================================
+   CSS CUSTOM PROPERTIES — Tsukuyomi (Night) & Amaterasu (Day)
+   ============================================================ */
+
+:root,
+[data-theme="tsukuyomi"] {
+  --bg-deep:        #020818;
+  --bg-mid:         #040e2e;
+  --bg-surface:     #061540;
+  --accent-cyan:    #00e5ff;
+  --accent-purple:  #7c3aed;
+  --accent-aurora:  #00ff88;
+  --accent-pink:    #ff6eb4;
+  --accent-gold:    #ffd700;
+  --text-primary:   #e8f4f8;
+  --text-secondary: #94c8d8;
+  --text-muted:     #4a7a8a;
+  --glow-cyan:      rgba(0, 229, 255, 0.3);
+  --glow-purple:    rgba(124, 58, 237, 0.3);
+  --glow-aurora:    rgba(0, 255, 136, 0.2);
+  --star-opacity:   1;
+  --ocean-intensity: 1;
+  --glass-bg:       rgba(4, 14, 46, 0.6);
+  --glass-border:   rgba(0, 229, 255, 0.15);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+[data-theme="amaterasu"] {
+  --bg-deep:        #0a1628;
+  --bg-mid:         #0d2240;
+  --bg-surface:     #102d54;
+  --accent-cyan:    #38bdf8;
+  --accent-purple:  #a78bfa;
+  --accent-aurora:  #34d399;
+  --accent-pink:    #fb7185;
+  --accent-gold:    #fbbf24;
+  --text-primary:   #f0f9ff;
+  --text-secondary: #bae6fd;
+  --text-muted:     #7dd3fc;
+  --glow-cyan:      rgba(56, 189, 248, 0.25);
+  --glow-purple:    rgba(167, 139, 250, 0.2);
+  --glow-aurora:    rgba(52, 211, 153, 0.15);
+  --star-opacity:   0.4;
+  --ocean-intensity: 0.6;
+  --glass-bg:       rgba(10, 22, 40, 0.5);
+  --glass-border:   rgba(56, 189, 248, 0.2);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ============================================================
+   GLOBAL RESETS
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  overflow-x: hidden;
+  cursor: none; /* Custom cursor */
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb {
+  background: var(--accent-cyan);
+  border-radius: 3px;
+  opacity: 0.5;
+}
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+
+.font-inter   { font-family: var(--font-inter), sans-serif; }
+.font-noto    { font-family: var(--font-noto), serif; }
+
+h1, h2, h3, h4 {
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* ============================================================
+   GLASSMORPHISM UTILITY
+   ============================================================ */
+
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  border: 1px solid var(--glass-border);
+}
+
+.glass-strong {
+  background: rgba(4, 14, 46, 0.8);
+  backdrop-filter: blur(24px) saturate(2);
+  -webkit-backdrop-filter: blur(24px) saturate(2);
+  border: 1px solid var(--glass-border);
+}
+
+/* ============================================================
+   GLOW UTILITIES
+   ============================================================ */
+
+.glow-cyan   { box-shadow: 0 0 20px var(--glow-cyan),  0 0 60px var(--glow-cyan); }
+.glow-purple { box-shadow: 0 0 20px var(--glow-purple), 0 0 60px var(--glow-purple); }
+.glow-text-cyan   { text-shadow: 0 0 20px var(--accent-cyan), 0 0 60px var(--accent-cyan); }
+.glow-text-purple { text-shadow: 0 0 20px var(--accent-purple), 0 0 40px var(--accent-purple); }
+
+/* ============================================================
+   SECTION DEPTH GRADIENT — gets darker blue as you scroll
+   ============================================================ */
+
+/* Hero is fully transparent — the canvas IS the background */
+.section-hero       { background: transparent; }
+/* Deeper sections progressively darken — simulating ocean depth */
+/* All are semi-transparent so canvas creatures remain visible */
+.section-about      { background: rgba(2, 8, 24, 0.18); }
+.section-skills     { background: rgba(4, 14, 46, 0.28); }
+.section-experience { background: rgba(6, 15, 58, 0.38); }
+.section-achieve    { background: rgba(6, 13, 48, 0.48); }
+.section-contact    { background: rgba(4, 10, 34, 0.62); }
+
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33%       { transform: translateY(-12px) rotate(1deg); }
+  66%       { transform: translateY(-6px) rotate(-1deg); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.7; }
+  50%       { opacity: 1; }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes rise {
+  0%   { transform: translateY(0); opacity: 0.8; }
+  100% { transform: translateY(-100vh); opacity: 0; }
+}
+
+@keyframes aurora-wave {
+  0%   { transform: translateX(-10%) skewX(-2deg); }
+  50%  { transform: translateX(10%) skewX(2deg); }
+  100% { transform: translateX(-10%) skewX(-2deg); }
+}
+
+@keyframes constellation-pulse {
+  0%, 100% { r: 3; opacity: 0.6; }
+  50%       { r: 5; opacity: 1; }
+}
+
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+.animate-aurora { animation: aurora-wave 12s ease-in-out infinite; }
+
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--text-primary) 0%,
+    var(--accent-cyan) 30%,
+    var(--accent-aurora) 50%,
+    var(--accent-cyan) 70%,
+    var(--text-primary) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 4s linear infinite;
+}
+
+/* ============================================================
+   CURSOR
+   ============================================================ */
+
+.cursor-dot {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 12px var(--accent-cyan);
+  transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease;
+}
+
+.cursor-ring {
+  position: fixed;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-cyan);
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  opacity: 0.5;
+  transition: transform 0.15s ease, width 0.2s ease, height 0.2s ease, opacity 0.2s ease;
+}
+
+/* ============================================================
+   SCROLL DEPTH INDICATOR
+   ============================================================ */
+
+.depth-indicator {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
